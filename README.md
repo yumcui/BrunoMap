@@ -159,7 +159,7 @@ Build and run the Spring Boot server:
 ```bash
 mvn clean compile;
 mvn clean install;
-mvn spring-boot:run -pl map-server;
+mvn spring-boot:run;
 ```
 
 ### 3. Start the Frontend Server

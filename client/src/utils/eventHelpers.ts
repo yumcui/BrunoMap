@@ -50,7 +50,10 @@ export const processEvents = (events: any[]): Event[] => {
     ...event,
     // Provide default values for fields that might be null
     name: event.name || 'Unnamed Event',
-    description: event.description || '',
+    // Scraper stores raw HTML in description (intentional — see stripHtml).
+    // Clean once at the intake boundary so every downstream consumer
+    // (cards, drawer, search) sees plain text.
+    description: stripHtml(event.description || ''),
     location: event.location || '',
     link: event.link || '',
     likedCount: event.likedCount || 0,
@@ -115,6 +118,19 @@ export const filterEvents = (events: Event[], filters: {
  */
 export const getMapEvents = (events: Event[]): Event[] => {
   return events.filter(event => hasValidCoordinates(event));
+};
+
+/**
+ * Strip HTML tags from a description and collapse whitespace, returning
+ * plain display text. The scraper deliberately stores raw HTML in the DB
+ * so downstream consumers (e.g. the AI agent) get a richer context source;
+ * UI surfaces should call this before rendering.
+ */
+export const stripHtml = (html: string | null | undefined): string => {
+  if (!html) return '';
+  // DOMParser handles entity decoding (&amp;, &nbsp;, etc.) for free.
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
 };
 
 /**

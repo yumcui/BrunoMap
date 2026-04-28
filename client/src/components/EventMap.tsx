@@ -414,6 +414,16 @@ export default function EventMap() {
     }
   }, [displayedEvents]);
 
+  // The visible-event prefetch above only covers the top 10 of the list, so
+  // events clicked from anywhere else (a pin, a card further down, a sibling
+  // group) wouldn't have their categories loaded. Fetch on demand here so the
+  // detail drawer always shows the correct categories instead of "—".
+  useEffect(() => {
+    if (drawerEvent) {
+      fetchEventCategories(drawerEvent.eventId);
+    }
+  }, [drawerEvent?.eventId]);
+
   // Helper function to get categories for an event
   // This retrieves categories from our local state
   const getEventCategories = (eventId: string): string[] => {
