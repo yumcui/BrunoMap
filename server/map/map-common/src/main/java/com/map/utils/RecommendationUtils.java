@@ -96,6 +96,23 @@ public class RecommendationUtils {
     double personalWeight,
     double trendingWeight,
     double randomWeight) {
+        return scoreAndSortEvents(
+            events,
+            personalMatchScores,
+            personalWeight,
+            trendingWeight,
+            randomWeight,
+            RECOMMENDATION_LIMIT
+        );
+    }
+
+    public static List<Event> scoreAndSortEvents(
+    List<Event> events,
+    Map<Integer, Double> personalMatchScores,
+    double personalWeight,
+    double trendingWeight,
+    double randomWeight,
+    int limit) {
 
         // Max popularity (liked count + viewed count) for trending score normalization
         double maxPopularity =
@@ -126,11 +143,23 @@ public class RecommendationUtils {
         }
 
         // Sort events list by final scores
-        scoredEvents.sort((a, b) -> Double.compare(b.score, a.score));
+        scoredEvents.sort((a, b) -> {
+            int scoreCompare = Double.compare(b.score, a.score);
+            if (scoreCompare != 0) {
+                return scoreCompare;
+            }
 
-        // Return top 50 recommended events
+            int startCompare = a.event.getStartTime().compareTo(b.event.getStartTime());
+            if (startCompare != 0) {
+                return startCompare;
+            }
+
+            return Integer.compare(a.event.getEventId(), b.event.getEventId());
+        });
+
+        // Return the requested number of ranked events.
         return scoredEvents.stream()
-            .limit(RECOMMENDATION_LIMIT)
+            .limit(limit)
             .map(se -> se.event)
             .collect(Collectors.toList());
     }
