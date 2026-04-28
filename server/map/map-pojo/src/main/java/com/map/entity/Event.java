@@ -1,5 +1,6 @@
 package com.map.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -17,6 +18,10 @@ import java.io.Serializable;
 @AllArgsConstructor // auto generate a all parameter constructor
 public class Event implements Serializable{
   private Integer eventId;
+  @JsonIgnore
+  private Long sourceEventId;
+  @JsonIgnore
+  private Long sourceParentId;
   private String name;
   private LocalDateTime startTime;
   private LocalDateTime endTime;

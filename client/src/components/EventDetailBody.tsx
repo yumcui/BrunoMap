@@ -29,6 +29,8 @@ export default function EventDetailBody({
   const descriptionScrollRef = useRef<HTMLDivElement | null>(null);
   const liked = userLikes.includes(event.eventId);
   const bookmarked = userBookmarks.includes(event.eventId);
+  // event.description is already stripped of HTML at the data-intake layer
+  // (see utils/dataConversion#standardizeEvent).
   const truncated = truncateToSentences(event.description, 3, 240);
   const hasMore = truncated.length < event.description.trim().length;
   const hasSiblings = siblings.length > 1 && !!onSwitchEvent;

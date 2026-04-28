@@ -24,6 +24,7 @@ __pycache__/
 # Scraper runtime files
 scraper/crawler.log
 scraper/seen_links.json
+scraper/reports/
 
 # Environment & secrets
 .env
@@ -32,3 +33,10 @@ application-test.yml
 
 # mac
 .DS_Store
+
+# Runtime logs (root + scraper)
+crawler.log
+
+# Local Claude Code state
+.agents/
+.claude/settings.local.json

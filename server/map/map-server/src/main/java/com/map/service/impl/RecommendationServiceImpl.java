@@ -13,6 +13,7 @@ import com.map.vo.UserProfileVO;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet; // Add this import
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;     // Add this import
@@ -71,7 +72,15 @@ public List<Event> fetchRecommendations(String userId, EventQueryDTO queryDTO) t
     // Cold Start Handling (for new users with no likes)
     if (userLikeEntries == null || userLikeEntries.isEmpty()) {
         logger.info("Cold start: no like history for userId {}", userId);
-        return RecommendationUtils.getColdStartRecommendations(events);
+        List<Event> rankedEvents = RecommendationUtils.scoreAndSortEvents(
+            events,
+            null,
+            0.0,
+            0.9,
+            0.1,
+            events.size()
+        );
+        return deduplicateRecommendationSeries(rankedEvents);
     }
 
     // Get all event IDs we need categories for (current events + liked events)
@@ -106,8 +115,77 @@ public List<Event> fetchRecommendations(String userId, EventQueryDTO queryDTO) t
     Map<Integer, Double> personalMatchScores =
         RecommendationUtils.computePersonalMatchScores(userLikeEntries, events, eventCategoryMap);
 
-    return RecommendationUtils.scoreAndSortEvents(events, personalMatchScores, 0.7, 0.2, 0.1);
+    List<Event> rankedEvents = RecommendationUtils.scoreAndSortEvents(
+        events,
+        personalMatchScores,
+        0.7,
+        0.2,
+        0.1,
+        events.size()
+    );
+    return deduplicateRecommendationSeries(rankedEvents);
 }
+
+    private List<Event> deduplicateRecommendationSeries(List<Event> rankedEvents) {
+        Map<String, Event> bestBySeries = new LinkedHashMap<>();
+
+        for (Event event : rankedEvents) {
+            bestBySeries.putIfAbsent(buildSeriesKey(event), event);
+            if (bestBySeries.size() >= RECOMMENDATION_LIMIT) {
+                break;
+            }
+        }
+
+        return new ArrayList<>(bestBySeries.values());
+    }
+
+    private String buildSeriesKey(Event event) {
+        String syntheticKey = buildSyntheticSeriesKey(event);
+        if (syntheticKey != null) {
+            return syntheticKey;
+        }
+
+        if (event.getSourceParentId() != null) {
+            return "parent:" + event.getSourceParentId();
+        }
+
+        if (event.getSourceEventId() != null) {
+            return "source:" + event.getSourceEventId();
+        }
+        return "event:" + event.getEventId();
+    }
+
+    private String buildSyntheticSeriesKey(Event event) {
+        if (event.getName() == null || event.getLocation() == null) {
+            return null;
+        }
+
+        String normalizedName = normalizeSeriesComponent(event.getName());
+        String normalizedLocation = normalizeSeriesComponent(event.getLocation());
+        if (normalizedName.isBlank() || normalizedLocation.isBlank()) {
+            return null;
+        }
+
+        String normalizedDescription = normalizeSeriesComponent(event.getDescription());
+        String descriptionToken = normalizedDescription.isBlank()
+            ? "no-desc"
+            : Integer.toHexString(normalizedDescription.hashCode());
+
+        return String.format(
+            "synthetic:%s|%s|%s",
+            normalizedName,
+            normalizedLocation,
+            descriptionToken
+        );
+    }
+
+    private String normalizeSeriesComponent(String value) {
+        return value == null
+            ? ""
+            : value.toLowerCase()
+                .replaceAll("\\s+", " ")
+                .trim();
+    }
     // /**
     //  * For new user with no like history, give cold start recommendations (trending + random)
     // *
