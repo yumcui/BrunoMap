@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Events@Brown//NONSGML v1.0//EN
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260427T000000
+DTEND;TZID=America/New_York:20260427T235900
+SUMMARY:Art at Watson Presents — Odisha Illuminated
+DESCRIPTION:Plain text fallback description.
+X-ALT-DESC;FMTTYPE=text/html:<p><strong>Odisha</strong> exhibition description.</p>
+UID:20260427T040000Z-328635@events.brown.edu
+URL:https://events.brown.edu/live/events/328635-art-at-watson-presents-odisha-illuminated-a
+X-LIVEWHALE-ID:328635
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260426T190000
+DTEND;TZID=America/New_York:20260426T210000
+SUMMARY:Brown Club of Seattle April Book Club
+DESCRIPTION:Plain text description fallback.
+UID:20260426T230000Z-329173@events.brown.edu
+URL:https://events.brown.edu/alumni-friends/event/329173-brown-club-of-seattle-april-book-club-the
+X-LIVEWHALE-ID:329173
+END:VEVENT
+END:VCALENDAR
